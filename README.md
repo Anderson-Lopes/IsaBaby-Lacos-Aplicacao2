@@ -1,9 +1,11 @@
-# 🎀 Sistema Web de Pedidos e Agendamentos de Laços Artesanais
+## 🎀 Sistema Web de Pedidos e Agendamentos de Laços Artesanais
 
 ![Status](https://img.shields.io/badge/status-Em%20desenvolvimento-yellow)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Idioma](https://img.shields.io/badge/idioma-Portugu%C3%AAs-green)
 ![Projeto](https://img.shields.io/badge/tipo-MVP-purple)
+
+> **v1.0.0 Atualização (28 nov 2026)**: Autenticação administrativa exclusiva + Personalização de laços com nome + Acabamento visual + Auditoria de segurança (OWASP Top 10)
 
 ## 📌 1. Sobre o projeto
 
@@ -35,7 +37,43 @@ Clientes navegam e compram sem conta. O acesso administrativo é exclusivo, vali
 
 O acompanhamento do carrinho depende do armazenamento local do mesmo navegador e dispositivo. Ao limpar os dados do site, esse acompanhamento é perdido, mas os pedidos permanecem no histórico administrativo. Caso o envio ao WhatsApp falhe, use a opção de reabrir a mensagem no carrinho; o mesmo pedido não será duplicado.
 
-Para instalações existentes, execute a nova migração `20261121220000_guest_orders_and_product_gallery.sql` no SQL Editor antes de usar esses recursos. Ela preserva os produtos e pedidos existentes, adiciona a galeria de fotos e permite registrar pedidos de visitantes sem abrir a leitura dos pedidos para o público. A administração pode adicionar ou remover fotos ao editar um produto; a primeira foto é a capa.
+Para instalações existentes, execute as novas migrations (5 ao total) no SQL Editor do Supabase. Elas adicionam suporte a personalização de laços e autenticação robusta de admin, preservando todos os dados existentes:
+   - `20261128220000_add_personalization_support.sql`
+   - `20261128220001_admin_authentication_hardening.sql`
+   - `20261128220002_update_product_functions_for_personalization.sql`
+   - `20261128220003_guest_order_security_hardening.sql`
+   - `20261128220004_authorized_admin_email_registration.sql`
+
+## 📚 Documentação de Refatoração v1.0.0
+
+Consulte os seguintes documentos para detalhes completos:
+
+- **[SUMMARY.md](./SUMMARY.md)** - Overview rápido da implementação
+- **[REFACTORING_REPORT.md](./REFACTORING_REPORT.md)** - Auditoria de segurança e mudanças técnicas
+- **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** - Guia passo a passo para deploy
+- **[TEST_PLAN.md](./TEST_PLAN.md)** - Plano de testes com 42+ casos
+
+### ✨ Novos Recursos
+
+#### 1. Personalização de Laços
+- Admin ativa/desativa personalização por produto (toggle)
+- Cliente escolhe nome (1-30 caracteres) + acabamento (Rosé/Dourado)
+- Personalização incluída na mensagem WhatsApp
+- Validação completa em frontend e backend
+
+#### 2. Autenticação Administrativa
+- Email exclusivo: `isa.baby.lacos.e.mimos@gmail.com`
+- Primeira senha criada pelo admin (12+ caracteres)
+- Email confirmado via Supabase Auth
+- Impossível registrar outro admin
+- Recuperação de senha segura
+
+#### 3. Segurança Reforçada
+- RLS policies revisadas e melhoradas
+- Validação de preço no backend (não pode ser manipulado)
+- Sem secrets no frontend
+- Proteção contra XSS, SQL Injection, CSRF
+- Trigger de validação para personalização no banco
 
 ## 🎯 2. Objetivos do projeto
 
