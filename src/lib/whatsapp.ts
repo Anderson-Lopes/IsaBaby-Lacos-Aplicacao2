@@ -21,6 +21,8 @@ export function createWhatsAppOrderUrl(
     ...items.flatMap((item, index) => [
       `${index + 1}. ${item.productName}`,
       ...Object.entries(item.customizations ?? {}).map(([name, value]) => `   ${name}: ${value}`),
+      ...(item.personalizedName ? [`   Nome personalizado: ${item.personalizedName}`] : []),
+      ...(item.personalizationFinish ? [`   Acabamento: ${item.personalizationFinish}`] : []),
       `   Quantidade: ${item.quantity}`,
       `   Valor unitário: ${formatPrice(item.unitPrice)}`,
       `   Subtotal: ${formatPrice(item.total)}`,

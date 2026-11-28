@@ -21,6 +21,7 @@ export interface Product {
   imageUrl?: string;
   imageUrls: string[];
   createdAt: string;
+  allowPersonalization?: boolean;
 }
 
 export interface ProductOption {
@@ -40,6 +41,8 @@ export interface CartItem {
   unitPrice: number;
   total: number;
   notes?: string;
+  personalizedName?: string;
+  personalizationFinish?: string;
   pendingOrder?: {
     token: string;
     customerName: string;

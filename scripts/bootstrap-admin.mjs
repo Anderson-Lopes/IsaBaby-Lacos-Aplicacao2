@@ -77,4 +77,14 @@ const { error: profileError } = await client
   .single();
 if (profileError) throw new Error(`Could not grant admin access: ${profileError.message}`);
 
+// Add email to authorized_admins table
+const { error: authError } = await client
+  .from('authorized_admins')
+  .upsert({ email: email.toLowerCase(), password_initialized: !(!isExistingAdmin) })
+  .select('id')
+  .single();
+if (authError) throw new Error(`Could not register authorized admin email: ${authError.message}`);
+
 console.info('Admin account is ready. Sign in with its email and change the initial password immediately.');
+console.info(`Authorized email: ${email}`);
+

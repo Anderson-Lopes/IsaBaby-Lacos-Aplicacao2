@@ -21,6 +21,7 @@ interface ProductRow {
   image_urls: string[];
   category: string | null;
   created_at: string;
+  allow_personalization: boolean;
   product_options: ProductOptionRow[];
 }
 
@@ -33,6 +34,8 @@ interface OrderItemRow {
   unit_price: number;
   notes: string | null;
   customizations: Record<string, string>;
+  personalized_name: string | null;
+  personalization_finish: string | null;
 }
 
 interface OrderRow {
@@ -60,6 +63,7 @@ const mapProduct = (row: ProductRow): Product => ({
   imageUrls: row.image_urls?.length ? row.image_urls : row.image_url ? [row.image_url] : [],
   category: row.category,
   createdAt: row.created_at,
+  allowPersonalization: row.allow_personalization ?? false,
   options: (row.product_options ?? []).map((option) => ({
     id: option.id,
     name: option.option_name,
@@ -89,6 +93,8 @@ const mapOrder = (row: OrderRow): Order => ({
     unitPrice: Number(item.unit_price),
     total: Number(item.unit_price) * item.quantity,
     notes: item.notes ?? undefined,
+    personalizedName: item.personalized_name ?? undefined,
+    personalizationFinish: item.personalization_finish ?? undefined,
   })),
 });
 
@@ -157,6 +163,7 @@ export function useShopData(isAdmin: boolean) {
       p_status: data.status,
       p_image_urls: data.imageUrls,
       p_category: data.category?.trim() || null,
+      p_allow_personalization: data.allowPersonalization ?? false,
       p_options: data.options.map((option) => ({
         name: option.name.trim(),
         values: option.values.map((value) => value.trim()).filter(Boolean),

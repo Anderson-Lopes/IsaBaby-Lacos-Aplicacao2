@@ -3,6 +3,7 @@ import { Boxes, Coins, FileText, ImagePlus, Ribbon, Tag } from 'lucide-react';
 import type { Product, ProductDraft, ProductStatus } from '@/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
+import { Toggle } from '@/components/ui/Toggle';
 
 interface ProductFormProps {
   product?: Product;
@@ -19,6 +20,7 @@ interface FormState {
   quantity: string;
   status: ProductStatus;
   options: string;
+  allowPersonalization: boolean;
 }
 
 type FormErrors = Partial<Record<keyof FormState, string>>;
@@ -55,6 +57,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
     quantity: product ? String(product.quantity) : '0',
     status: product?.status ?? 'ativo',
     options: toOptionLines(product),
+    allowPersonalization: product?.allowPersonalization ?? false,
   });
   const [imageUrls, setImageUrls] = useState<string[]>(product?.imageUrls ?? []);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
@@ -62,8 +65,8 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const set = (key: keyof FormState) => (value: string) => {
-    setForm((current) => ({ ...current, [key]: value }));
+  const set = (key: keyof FormState) => (value: string | boolean) => {
+    setForm((current) => ({ ...current, [key]: typeof value === 'boolean' ? value : value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
@@ -102,6 +105,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
         imageUrls,
         imageFiles,
         options: parsedOptions.options ?? [],
+        allowPersonalization: form.allowPersonalization,
       });
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar o produto.');
@@ -139,6 +143,16 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
           { value: 'sob_encomenda', label: 'Sob encomenda' },
           { value: 'indisponivel', label: 'Indisponível' },
         ]} />
+
+      <div className="rounded-xl bg-background/40 border border-border p-4">
+        <Toggle
+          id="allow-personalization"
+          label="Permitir personalização com nome?"
+          checked={form.allowPersonalization}
+          onChange={(checked) => set('allowPersonalization')(checked)}
+          description="Se ativado, clientes poderão personalizar este laço com um nome e escolher o acabamento (Rosé ou Dourado)."
+        />
+      </div>
 
       <div>
         <label htmlFor="product-options" className="block text-xs font-semibold text-secondary mb-2">

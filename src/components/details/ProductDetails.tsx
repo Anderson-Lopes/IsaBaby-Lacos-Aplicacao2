@@ -6,6 +6,7 @@ import { PRODUCT_STATUS_LABELS, formatPrice } from '@/lib/constants';
 import { AppButton } from '@/components/ui/AppButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CustomizationSelector } from './CustomizationSelector';
+import { PersonalizationSelector } from './PersonalizationSelector';
 
 interface ProductDetailsProps {
   product: Product;
@@ -24,6 +25,8 @@ export function ProductDetails({ product, onAddToOrder, onBack, initialItem }: P
   });
   const [quantity, setQuantity] = useState(initialItem?.quantity ?? 1);
   const [notes, setNotes] = useState(initialItem?.notes ?? '');
+  const [personalizedName, setPersonalizedName] = useState(initialItem?.personalizedName ?? '');
+  const [personalizationFinish, setPersonalizationFinish] = useState(initialItem?.personalizationFinish ?? '');
   const [added, setAdded] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
 
@@ -34,9 +37,10 @@ export function ProductDetails({ product, onAddToOrder, onBack, initialItem }: P
   const size = Object.entries(customizations).find(([name]) => name.toLocaleLowerCase() === 'tamanho')?.[1] ?? '';
 
   const invalidQuantity = quantity < 1 || quantity > maxQuantity;
+  const invalidPersonalization = product.allowPersonalization && personalizedName && !personalizationFinish;
 
   const handleAdd = () => {
-    if (unavailable || invalidQuantity) return;
+    if (unavailable || invalidQuantity || invalidPersonalization) return;
     onAddToOrder({
       productId: product.id,
       productName: product.name,
@@ -48,6 +52,8 @@ export function ProductDetails({ product, onAddToOrder, onBack, initialItem }: P
       unitPrice: product.price,
       total,
       notes: notes.trim() || undefined,
+      personalizedName: personalizedName.trim() || undefined,
+      personalizationFinish: personalizationFinish || undefined,
     });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 3000);
@@ -131,6 +137,16 @@ export function ProductDetails({ product, onAddToOrder, onBack, initialItem }: P
               />
             ))}
 
+            {product.allowPersonalization && (
+              <PersonalizationSelector
+                productName={product.name}
+                onNameChange={setPersonalizedName}
+                onFinishChange={setPersonalizationFinish}
+                personalizeName={personalizedName}
+                personalizationFinish={personalizationFinish}
+              />
+            )}
+
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-secondary mb-2.5">
                 Quantidade
@@ -197,6 +213,16 @@ export function ProductDetails({ product, onAddToOrder, onBack, initialItem }: P
                   <span>{name}</span><span>{value}</span>
                 </div>
               ))}
+              {personalizedName && (
+                <>
+                  <div className="flex justify-between text-xs text-muted">
+                    <span>Nome personalizado</span><span>{personalizedName}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-muted">
+                    <span>Acabamento</span><span>{personalizationFinish}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between text-xs text-muted">
                 <span>Valor unitário</span>
                 <span>{formatPrice(product.price)}</span>
