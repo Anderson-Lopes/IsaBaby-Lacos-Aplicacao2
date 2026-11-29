@@ -1,4 +1,4 @@
-import { KeyRound, LogOut, Plus } from 'lucide-react';
+import { KeyRound, LogOut, Plus, Image } from 'lucide-react';
 import { ShoppingBag } from 'lucide-react';
 import logo from '@/assets/logo-isababy.jpeg';
 
@@ -9,10 +9,11 @@ interface HeaderProps {
   onCart: () => void;
   onNewProduct?: () => void;
   onChangePassword?: () => void;
+  onEditLogo?: () => void;
   onSignOut?: () => void;
 }
 
-export function Header({ username, isAdmin, cartCount, onCart, onNewProduct, onChangePassword, onSignOut }: HeaderProps) {
+export function Header({ username, isAdmin, cartCount, onCart, onNewProduct, onChangePassword, onEditLogo, onSignOut }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/60">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
@@ -50,6 +51,12 @@ export function Header({ username, isAdmin, cartCount, onCart, onNewProduct, onC
             <button onClick={onChangePassword} aria-label="Alterar senha" title="Alterar senha" className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-xl text-secondary hover:bg-secondary/10">
               <KeyRound className="w-4 h-4" aria-hidden="true" />
               <span className="hidden lg:inline text-xs">Alterar senha</span>
+            </button>
+          )}
+          {isAdmin && onEditLogo && (
+            <button onClick={onEditLogo} aria-label="Gerenciar logo" title="Gerenciar logo" className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-xl text-secondary hover:bg-secondary/10">
+              <Image className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden lg:inline text-xs">Logo</span>
             </button>
           )}
           {isAdmin && onSignOut && (

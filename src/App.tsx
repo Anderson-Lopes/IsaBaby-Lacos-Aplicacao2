@@ -7,6 +7,7 @@ import { BottomNavigation } from '@/components/layout/BottomNavigation';
 import { CatalogScreen } from '@/screens/CatalogScreen';
 import { NewProductScreen } from '@/screens/NewProductScreen';
 import { OrdersScreen } from '@/screens/OrdersScreen';
+import { LogoScreen } from '@/screens/LogoScreen';
 import { AuthScreen } from '@/screens/AuthScreen';
 import { ProductDetails } from '@/components/details/ProductDetails';
 import { CartScreen } from '@/screens/CartScreen';
@@ -18,7 +19,7 @@ import { createWhatsAppOrderUrl } from '@/lib/whatsapp';
 import { getGuestOrderStatus, newOrderToken, registerGuestOrder } from '@/lib/guestOrders';
 import { AUTHORIZED_ADMIN_EMAILS } from '@/lib/constants';
 
-export type Screen = 'catalog' | 'newProduct' | 'orders' | 'cart' | 'admin' | 'changePassword';
+export type Screen = 'catalog' | 'newProduct' | 'orders' | 'cart' | 'admin' | 'changePassword' | 'editLogo';
 
 function App() {
   const auth = useAuth();
@@ -206,6 +207,7 @@ function App() {
           setScreen('newProduct');
         }}
         onChangePassword={() => setScreen('changePassword')}
+        onEditLogo={() => setScreen('editLogo')}
         onSignOut={() => void handleSignOut()}
       />
 
@@ -280,6 +282,11 @@ function App() {
               setEditingProductId(null);
               setScreen('catalog');
             }}
+          />
+        ) : screen === 'editLogo' && isAdmin ? (
+          <LogoScreen
+            onSave={() => setScreen('catalog')}
+            onCancel={() => setScreen('catalog')}
           />
         ) : screen === 'orders' && isAdmin ? (
           <OrdersScreen
