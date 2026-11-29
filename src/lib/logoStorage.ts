@@ -29,30 +29,26 @@ export async function uploadLogo(file: File): Promise<string> {
   if (uploadError) throw new Error(`Não foi possível enviar o logo: ${uploadError.message}`);
   
   const { data } = supabase.storage.from(LOGO_BUCKET).getPublicUrl(fileName);
-  return data.publicUrl;
+  return `${data.publicUrl}?v=${Date.now()}`;
 }
 
 export async function getLogoUrl(): Promise<string | null> {
   if (!supabase) return null;
-  
-  try {
-    const { data, error } = await supabase.storage
-      .from(LOGO_BUCKET)
-      .list('', { limit: 1 });
-    
-    if (error || !data || data.length === 0) return null;
-    
-    const logoFile = data.find((file) => file.name.startsWith(LOGO_PATH));
-    if (!logoFile) return null;
-    
-    const { data: publicUrl } = supabase.storage
-      .from(LOGO_BUCKET)
-      .getPublicUrl(logoFile.name);
-    
-    return publicUrl.publicUrl;
-  } catch {
-    return null;
-  }
+
+  const { data, error } = await supabase.storage
+    .from(LOGO_BUCKET)
+    .list('', {
+      search: `${LOGO_PATH}.`,
+      limit: 1,
+      sortBy: { column: 'updated_at', order: 'desc' },
+    });
+
+  if (error) throw new Error(`Não foi possível carregar o logo: ${error.message}`);
+  const logoFile = data?.[0];
+  if (!logoFile) return null;
+
+  const { data: publicUrl } = supabase.storage.from(LOGO_BUCKET).getPublicUrl(logoFile.name);
+  return `${publicUrl.publicUrl}?v=${encodeURIComponent(logoFile.updated_at)}`;
 }
 
 export async function deleteLogo(): Promise<void> {

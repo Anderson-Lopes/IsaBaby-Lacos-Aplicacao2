@@ -1,11 +1,12 @@
 import { KeyRound, LogOut, Plus, Image } from 'lucide-react';
 import { ShoppingBag } from 'lucide-react';
-import logo from '@/assets/logo-isababy.jpeg';
+import defaultLogo from '@/assets/logo-isababy.jpeg';
 
 interface HeaderProps {
   username?: string;
   isAdmin: boolean;
   cartCount: number;
+  logoUrl: string | null;
   onCart: () => void;
   onNewProduct?: () => void;
   onChangePassword?: () => void;
@@ -13,12 +14,12 @@ interface HeaderProps {
   onSignOut?: () => void;
 }
 
-export function Header({ username, isAdmin, cartCount, onCart, onNewProduct, onChangePassword, onEditLogo, onSignOut }: HeaderProps) {
+export function Header({ username, isAdmin, cartCount, logoUrl, onCart, onNewProduct, onChangePassword, onEditLogo, onSignOut }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/60">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
         <div className="flex items-center gap-3 min-w-0">
-          <img src={logo} alt="" className="w-10 h-10 shrink-0 rounded-full border border-border object-cover" />
+          <img src={logoUrl ?? defaultLogo} alt="" className="w-10 h-10 shrink-0 rounded-full border border-border object-cover" />
           <div className="min-w-0">
             <h1 className="font-display text-lg sm:text-xl font-semibold text-primary leading-tight truncate">
               IsaBaby Laços

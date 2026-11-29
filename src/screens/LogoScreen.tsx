@@ -1,42 +1,23 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Upload, X, RotateCcw } from 'lucide-react';
 import { AppButton } from '@/components/ui/AppButton';
-import { uploadLogo, getLogoUrl } from '@/lib/logoStorage';
+import { uploadLogo } from '@/lib/logoStorage';
 import defaultLogo from '@/assets/logo-isababy.jpeg';
 
 interface LogoScreenProps {
-  onSave?: () => void;
+  logoUrl: string | null;
+  onSave?: (url: string) => void;
   onCancel: () => void;
 }
 
-export function LogoScreen({ onSave, onCancel }: LogoScreenProps) {
+export function LogoScreen({ logoUrl, onSave, onCancel }: LogoScreenProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [logoPreview, setLogoPreview] = useState<string>(defaultLogo);
-  const [currentLogo, setCurrentLogo] = useState<string>(defaultLogo);
+  const [logoPreview, setLogoPreview] = useState<string>(logoUrl ?? defaultLogo);
+  const [currentLogo, setCurrentLogo] = useState<string>(logoUrl ?? defaultLogo);
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadCurrentLogo = async () => {
-      setLoading(true);
-      try {
-        const url = await getLogoUrl();
-        if (url) {
-          setCurrentLogo(url);
-          setLogoPreview(url);
-        }
-      } catch (err) {
-        console.error('Erro ao carregar logo:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadCurrentLogo();
-  }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -87,7 +68,7 @@ export function LogoScreen({ onSave, onCancel }: LogoScreenProps) {
       }
 
       if (onSave) {
-        setTimeout(() => onSave(), 1500);
+        setTimeout(() => onSave(url), 1500);
       }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Erro ao fazer upload do logo.');
@@ -111,15 +92,11 @@ export function LogoScreen({ onSave, onCancel }: LogoScreenProps) {
       <section className="w-full max-w-md rounded-3xl bg-surface border border-border p-6 sm:p-8 shadow-lifted">
         <div className="flex flex-col items-center text-center mb-7">
           <div className="w-20 h-20 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 overflow-hidden">
-            {loading ? (
-              <div className="text-xs text-muted">Carregando...</div>
-            ) : (
-              <img 
-                src={logoPreview} 
-                alt="Preview do logo" 
-                className="w-full h-full object-cover"
-              />
-            )}
+            <img
+              src={logoPreview}
+              alt="Preview do logo"
+              className="w-full h-full object-cover"
+            />
           </div>
           <h1 className="font-display text-2xl font-semibold text-primary">Gerenciar Logo</h1>
           <p className="text-sm text-muted mt-2">Atualize o ícone da sua marca</p>

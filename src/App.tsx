@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ribbon, ShoppingBag } from 'lucide-react';
 import type { CartItem, Product, ProductDraft } from '@/types';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
@@ -18,6 +18,7 @@ import { deleteProductImage, uploadProductImage } from '@/lib/productImages';
 import { createWhatsAppOrderUrl } from '@/lib/whatsapp';
 import { getGuestOrderStatus, newOrderToken, registerGuestOrder } from '@/lib/guestOrders';
 import { AUTHORIZED_ADMIN_EMAILS } from '@/lib/constants';
+import { getLogoUrl } from '@/lib/logoStorage';
 
 export type Screen = 'catalog' | 'newProduct' | 'orders' | 'cart' | 'admin' | 'changePassword' | 'editLogo';
 
@@ -35,6 +36,18 @@ function App() {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [editingCartIndex, setEditingCartIndex] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const logoUpdated = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    getLogoUrl().then((url) => {
+      if (active && !logoUpdated.current) setLogoUrl(url);
+    }).catch((error: unknown) => {
+      console.error('Erro ao carregar logo:', error);
+    });
+    return () => { active = false; };
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -197,6 +210,7 @@ function App() {
         username={auth.profile?.username}
         isAdmin={isAdmin}
         cartCount={cartCount}
+        logoUrl={logoUrl}
         onCart={() => {
           setSelectedProductId(null);
           setScreen('cart');
@@ -285,7 +299,12 @@ function App() {
           />
         ) : screen === 'editLogo' && isAdmin ? (
           <LogoScreen
-            onSave={() => setScreen('catalog')}
+            logoUrl={logoUrl}
+            onSave={(url) => {
+              logoUpdated.current = true;
+              setLogoUrl(url);
+              setScreen('catalog');
+            }}
             onCancel={() => setScreen('catalog')}
           />
         ) : screen === 'orders' && isAdmin ? (

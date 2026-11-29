@@ -73,21 +73,7 @@ Você precisa criar um **bucket no Supabase** para armazenar logos.
 
 ### Passo 3: Configurar Permissões RLS (Segurança)
 
-No bucket `logos`, vá para **Policies** e adicione:
-
-**Para admins (authenticated users):**
-```
-Target roles: authenticated
-Permissions: SELECT, INSERT, UPDATE, DELETE
-Using (1 = 1)
-```
-
-**Para todos (público - leitura):**
-```
-Target roles: anon
-Permissions: SELECT
-Using (1 = 1)
-```
+Siga as políticas SQL em [LOGO_BUCKET_SETUP.md](./LOGO_BUCKET_SETUP.md). A leitura do logo deve ser pública, mas a escrita deve exigir `public.is_admin()`. Remova políticas antigas que permitam escrita a todos os usuários autenticados.
 
 ---
 
@@ -125,7 +111,7 @@ Using (1 = 1)
 ### ✅ Armazenamento
 - Salva em Supabase Storage
 - URL pública acessível
-- Histórico automático (sobrescreve anterior)
+- Sobrescreve o arquivo anterior quando o formato é o mesmo; o logo mais recente é exibido
 
 ### ✅ User Experience
 - Interface limpa e intuitiva
@@ -156,15 +142,15 @@ Using (1 = 1)
 ## 🔐 Segurança
 
 ### ✅ Implementado
-- Validação de tipo de arquivo (frontend + backend)
+- Validação de tipo de arquivo no frontend
 - Validação de tamanho (máx. 2 MB)
-- Apenas usuários autenticados podem fazer upload
+- Apenas administradores podem fazer upload quando as políticas indicadas estiverem configuradas
 - Armazenamento seguro no Supabase
 
 ### ✅ Considerações
 - Logo é público (todos veem)
 - Apenas admins podem fazer upload
-- Histórico não é mantido (sobrescreve)
+- Arquivos de formatos antigos podem continuar no bucket
 
 ---
 
@@ -175,9 +161,9 @@ Using (1 = 1)
 
 ### "Imagem não aparece no header"
 **Solução:** 
-1. Verifique se bucket é público
-2. Verifique URL no Supabase Storage
-3. Limpe cache do navegador (Ctrl+Shift+Delete)
+1. Verifique se o bucket é público e se a política `public_read_logos` foi aplicada
+2. Verifique a URL no Supabase Storage
+3. Atualize a página e teste em uma janela anônima
 
 ### "Erro de permissão"
 **Solução:** Configure RLS policies conforme instruções acima

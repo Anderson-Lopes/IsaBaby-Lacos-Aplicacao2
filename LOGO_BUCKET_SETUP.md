@@ -33,63 +33,30 @@ VALUES ('logos', 'logos', true);
 
 ## 🔐 Passo 2: Configurar Permissões RLS
 
-### Via Dashboard Supabase:
-
-1. Vá para o bucket `logos`
-2. Clique em **Policies** (tab)
-3. Clique em **New policy**
-
-#### Política 1: Leitura Pública
-
-**Nome:** `Allow public read`
-**Method:** SELECT
-**Target role:** anon (ou public)
-**Using expression:** `true`
-**Clique:** Create policy
-
-#### Política 2: Escrita para Autenticados
-
-**Nome:** `Allow authenticated upload`
-**Method:** INSERT
-**Target role:** authenticated
-**Using expression:** `true`
-**Clique:** Create policy
-
-#### Política 3: Atualizar para Autenticados
-
-**Nome:** `Allow authenticated update`
-**Method:** UPDATE
-**Target role:** authenticated
-**Using expression:** `true`
-**Clique:** Create policy
-
-### Via SQL (Completo):
+Execute no SQL Editor do projeto Supabase ativo. A função `public.is_admin()` deve existir e reconhecer as contas administrativas.
 
 ```sql
--- Permitir leitura pública
-CREATE POLICY "Allow public read" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'logos');
+-- Leitura necessária para localizar o logo no cabeçalho.
+DROP POLICY IF EXISTS "public_read_logos" ON storage.objects;
+CREATE POLICY "public_read_logos" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'logos' AND name LIKE 'isababy-logo.%');
 
--- Permitir upload para autenticados
-CREATE POLICY "Allow authenticated upload" ON storage.objects
+DROP POLICY IF EXISTS "admins_upload_logos" ON storage.objects;
+CREATE POLICY "admins_upload_logos" ON storage.objects
   FOR INSERT
   TO authenticated
-  WITH CHECK (bucket_id = 'logos');
+  WITH CHECK (bucket_id = 'logos' AND public.is_admin());
 
--- Permitir atualizar para autenticados
-CREATE POLICY "Allow authenticated update" ON storage.objects
+DROP POLICY IF EXISTS "admins_update_logos" ON storage.objects;
+CREATE POLICY "admins_update_logos" ON storage.objects
   FOR UPDATE
   TO authenticated
-  USING (bucket_id = 'logos')
-  WITH CHECK (bucket_id = 'logos');
-
--- Permitir delete para autenticados (opcional)
-CREATE POLICY "Allow authenticated delete" ON storage.objects
-  FOR DELETE
-  TO authenticated
-  USING (bucket_id = 'logos');
+  USING (bucket_id = 'logos' AND public.is_admin())
+  WITH CHECK (bucket_id = 'logos' AND public.is_admin());
 ```
+
+Remova políticas anteriores que permitam escrita a qualquer usuário autenticado. A migration `20261129220000_public_read_logos.sql` adiciona a leitura pública; ela não substitui as políticas de escrita para administradores.
 
 ---
 
@@ -98,23 +65,15 @@ CREATE POLICY "Allow authenticated delete" ON storage.objects
 Execute a query abaixo no SQL Editor:
 
 ```sql
-SELECT 
-  b.name as bucket_name,
-  b.public,
-  p.name as policy_name,
-  p.definition
-FROM storage.buckets b
-LEFT JOIN storage.bucket_policies p ON b.id = p.bucket_id
-WHERE b.name = 'logos'
-ORDER BY b.name, p.name;
+SELECT policyname, roles, cmd, qual, with_check
+FROM pg_policies
+WHERE schemaname = 'storage' AND tablename = 'objects'
+ORDER BY policyname;
 ```
 
 **Resultado esperado:**
 ```
-bucket_name | public | policy_name              | definition
-─────────────────────────────────────────────────────────────
-logos       | true   | Allow public read        | ...
-logos       | true   | Allow authenticated...   | ...
+public_read_logos, admins_upload_logos e admins_update_logos devem constar na lista.
 ```
 
 ---
@@ -187,10 +146,9 @@ Bucket
 [ ] ✅ Bucket marcado como public
 
 Policies
-[ ] ✅ Policy: Allow public read
-[ ] ✅ Policy: Allow authenticated upload
-[ ] ✅ Policy: Allow authenticated update
-[ ] ✅ Policy: Allow authenticated delete (opcional)
+[ ] ✅ Policy: public_read_logos
+[ ] ✅ Policy: admins_upload_logos
+[ ] ✅ Policy: admins_update_logos
 
 Teste
 [ ] ✅ Upload via UI funciona
