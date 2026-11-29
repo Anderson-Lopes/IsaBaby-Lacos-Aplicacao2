@@ -16,12 +16,15 @@ import { useCart } from '@/hooks/useCart';
 import { deleteProductImage, uploadProductImage } from '@/lib/productImages';
 import { createWhatsAppOrderUrl } from '@/lib/whatsapp';
 import { getGuestOrderStatus, newOrderToken, registerGuestOrder } from '@/lib/guestOrders';
+import { ADMIN_EMAIL } from '@/lib/constants';
 
 export type Screen = 'catalog' | 'newProduct' | 'orders' | 'cart' | 'admin' | 'changePassword';
 
 function App() {
   const auth = useAuth();
-  const isAdmin = auth.profile?.role === 'admin';
+  const isAdmin = auth.profile?.role === 'admin'
+    && auth.user?.email?.toLowerCase() === ADMIN_EMAIL
+    && Boolean(auth.user.email_confirmed_at);
   const { products, orders, counts, loading, error, saveProduct, deleteProduct, updateOrderStatus, confirmOrderPaid, refreshOrders } = useShopData(isAdmin);
   const { items: cart, setItems: setCart, error: cartError, syncError } = useCart();
   const [screen, setScreen] = useState<Screen>('catalog');
@@ -166,7 +169,7 @@ function App() {
       <AuthScreen
         key={showPasswordScreen ? 'changePassword' : 'login'}
         configurationError={auth.configurationError}
-        accessError={!auth.loading && auth.user && auth.profile?.role === 'customer'
+        accessError={!auth.loading && auth.user && auth.profile && !isAdmin
           ? 'Esta conta não tem permissão de administrador. Use a conta administrativa autorizada.'
           : null}
         loadingProfile={auth.loading && Boolean(auth.user)}
@@ -191,20 +194,6 @@ function App() {
         username={auth.profile?.username}
         isAdmin={isAdmin}
         cartCount={cartCount}
-        onAdminLogin={() => {
-          const enterAdmin = async () => {
-            if (auth.user && !isAdmin) {
-              const result = await auth.signOut();
-              if (result.error) {
-                showToast(result.error);
-                return;
-              }
-            }
-            setSelectedProductId(null);
-            setScreen('admin');
-          };
-          void enterAdmin();
-        }}
         onCart={() => {
           setSelectedProductId(null);
           setScreen('cart');
@@ -311,6 +300,28 @@ function App() {
           </CatalogScreen>
         )}
       </main>
+
+      <footer className="border-t border-border/60 px-4 py-4 pb-24 md:pb-6 text-center">
+        {!isAdmin && (
+          <button type="button" className="min-h-[44px] px-3 text-xs text-muted hover:text-primary underline underline-offset-4"
+            onClick={() => {
+              const enterAdmin = async () => {
+                if (auth.user) {
+                  const result = await auth.signOut();
+                  if (result.error) {
+                    showToast(result.error);
+                    return;
+                  }
+                }
+                setSelectedProductId(null);
+                setScreen('admin');
+              };
+              void enterAdmin();
+            }}>
+            Acesso administrativo
+          </button>
+        )}
+      </footer>
 
       {toast && (
         <div role="status" aria-live="polite"

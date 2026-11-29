@@ -20,8 +20,8 @@ Este documento define os testes necessários para validar:
 ```
 Precondição: Admin não autenticado
 Passos:
-  1. Acessar /admin ou clicar em "Acesso administrativo"
-  2. Inserir email: isa.baby.lacos.e.mimos@gmail.com
+  1. Clicar em "Acesso administrativo" no rodapé da loja
+  2. Conferir o email preenchido: isa.baby.lacos.e.mimos@gmail.com
   3. Inserir senha: (a que foi configurada no bootstrap)
   4. Clicar em "Entrar"
 Resultado Esperado:
@@ -37,7 +37,7 @@ Precondição: Novo admin criado via bootstrap com must_change_password=true
 Passos:
   1. Fazer login com email autorizado
   2. Receber prompt de "Defina uma nova senha"
-  3. Inserir nova senha (12+ caracteres, maiúsculas, minúsculas, números, símbolos)
+  3. Inserir nova senha (mínimo de 8 caracteres; recomenda-se uma senha forte)
     Exemplo: "NovoAdmin2024!@"
   4. Confirmar senha
   5. Clicar em "Salvar nova senha"
@@ -50,15 +50,12 @@ Resultado Esperado:
 
 ### T1.3: Confirmação de Email
 ```
-Precondição: Admin fez primeiro login e criou senha
+Precondição: Bootstrap executado por um operador autorizado
 Passos:
-  1. Verificar se email de confirmação foi recebido
-  2. Clicar no link de confirmação no email
-  3. Verificar se redirecionado para app
+  1. No painel do Supabase, verificar a conta administrativa em Authentication > Users
 Resultado Esperado:
-  ✅ Email marcado como confirmado em auth.users
+  ✅ Email marcado como confirmado pelo bootstrap
   ✅ Admin pode fazer login sem problemas
-  ✅ Sem mensagens de "email não confirmado"
 ```
 
 ### T1.4: Segundo Acesso com Senha Cadastrada
@@ -79,7 +76,7 @@ Resultado Esperado:
 Precondição: Admin esqueceu a senha
 Passos:
   1. Na tela de login, clicar em "Esqueci minha senha"
-  2. Inserir email: isa.baby.lacos.e.mimos@gmail.com
+  2. Conferir o email preenchido: isa.baby.lacos.e.mimos@gmail.com
   3. Clicar em "Enviar link de recuperação"
   4. Verificar caixa de entrada (incluir spam)
   5. Clicar no link recebido
@@ -94,16 +91,13 @@ Resultado Esperado:
 
 ### T1.6: Tentativa de Login com Email Diferente
 ```
-Precondição: Usar email não autorizado
+Precondição: Nenhuma sessão administrativa ativa
 Passos:
-  1. Acessar tela de login
-  2. Inserir email: outro.email@gmail.com
-  3. Inserir qualquer senha
-  4. Clicar em "Entrar"
+  1. Acessar a tela pelo rodapé e verificar o campo de email
+  2. Tentar autenticar uma conta diferente pela API e usar uma operação administrativa
 Resultado Esperado:
-  ❌ Login rejeitado
-  ✅ Mensagem: "Email ou senha inválidos" (genérica)
-  ✅ Sem enumeration: Não revelar se email existe
+  ✅ O campo contém apenas o email autorizado e não é editável
+  ✅ A operação administrativa é rejeitada pelo banco, mesmo com outro perfil admin
 ```
 
 ### T1.7: Tentativa de Acessar Rota Admin Sem Autenticação

@@ -2,13 +2,17 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const email = process.env.ADMIN_EMAIL?.trim();
+const email = 'isa.baby.lacos.e.mimos@gmail.com';
+const requestedEmail = process.env.ADMIN_EMAIL?.trim();
 const password = process.env.ADMIN_INITIAL_PASSWORD;
 
-if (!supabaseUrl || !serviceRoleKey || !email || !password) {
-  throw new Error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL and ADMIN_INITIAL_PASSWORD before continuing.');
+if (!supabaseUrl || !serviceRoleKey || !password) {
+  throw new Error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and ADMIN_INITIAL_PASSWORD before continuing.');
 }
 
+if (requestedEmail && requestedEmail.toLowerCase() !== email) {
+  throw new Error('ADMIN_EMAIL must match the authorized administrative email.');
+}
 if (password.length < 8) {
   throw new Error('The initial admin password must contain at least 8 characters.');
 }
@@ -80,7 +84,7 @@ if (profileError) throw new Error(`Could not grant admin access: ${profileError.
 // Add email to authorized_admins table
 const { error: authError } = await client
   .from('authorized_admins')
-  .upsert({ email: email.toLowerCase(), password_initialized: !(!isExistingAdmin) })
+  .upsert({ email, password_initialized: isExistingAdmin ? !existingProfile.must_change_password : false })
   .select('id')
   .single();
 if (authError) throw new Error(`Could not register authorized admin email: ${authError.message}`);

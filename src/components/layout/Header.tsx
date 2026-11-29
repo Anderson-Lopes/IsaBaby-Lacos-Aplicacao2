@@ -6,14 +6,13 @@ interface HeaderProps {
   username?: string;
   isAdmin: boolean;
   cartCount: number;
-  onAdminLogin: () => void;
   onCart: () => void;
   onNewProduct?: () => void;
   onChangePassword?: () => void;
   onSignOut?: () => void;
 }
 
-export function Header({ username, isAdmin, cartCount, onAdminLogin, onCart, onNewProduct, onChangePassword, onSignOut }: HeaderProps) {
+export function Header({ username, isAdmin, cartCount, onCart, onNewProduct, onChangePassword, onSignOut }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/60">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
@@ -39,9 +38,6 @@ export function Header({ username, isAdmin, cartCount, onAdminLogin, onCart, onN
               <span className="hidden sm:inline">Novo produto</span>
               <span className="sm:hidden">Novo</span>
             </button>
-          )}
-          {!isAdmin && (
-            <button type="button" onClick={onAdminLogin} className="min-h-[44px] px-2 rounded-xl text-xs text-muted hover:text-primary">Administração</button>
           )}
           {!isAdmin && (
             <button type="button" onClick={onCart} aria-label={`Carrinho, ${cartCount} itens`} title="Carrinho"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { ADMIN_EMAIL } from '@/lib/constants';
 
 export interface UserProfile {
   id: string;
@@ -108,12 +109,17 @@ export function useAuth() {
 
   const signIn = async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: 'Supabase não está configurado.' };
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) return { error: 'E-mail ou senha inválidos.' };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error ? { error: error.message } : {};
+    if (error) {
+      return { error: error.code === 'invalid_credentials' ? 'E-mail ou senha inválidos.' : error.message };
+    }
+    return {};
   };
 
   const sendPasswordReset = async (email: string): Promise<AuthResult> => {
     if (!supabase) return { error: 'Supabase não está configurado.' };
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) return { error: 'Use o e-mail administrativo autorizado.' };
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
     });

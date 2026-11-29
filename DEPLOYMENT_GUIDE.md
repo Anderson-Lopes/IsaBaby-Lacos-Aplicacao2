@@ -73,6 +73,10 @@ supabase migration up
    20261128220003_guest_order_security_hardening.sql
    20261128220004_authorized_admin_email_registration.sql
    ```
+   Esses cinco arquivos dependem de todas as migrations anteriores. Em um banco novo,
+   execute primeiro os demais arquivos de `supabase/migrations/` em ordem pelo nome.
+   Pare se alguma migration falhar; não execute as seguintes até corrigir o erro.
+   Se já houver dados ou migrations aplicadas, confirme o projeto e faça backup antes de prosseguir.
 
 **Verificação**:
 ```sql
@@ -88,26 +92,21 @@ WHERE table_name = 'order_items' AND column_name = 'personalized_name';
 
 ### 3️⃣ Bootstrap do Admin
 
-```bash
-# Configure variáveis de ambiente
-export SUPABASE_URL="https://your-project.supabase.co"
-export SUPABASE_SERVICE_ROLE_KEY="eyJ... (seu service role key)"
-export ADMIN_EMAIL="isa.baby.lacos.e.mimos@gmail.com"
-export ADMIN_INITIAL_PASSWORD="SenhaSegura123!@#"
-
-# Execute o bootstrap
+```powershell
+# Preencha os valores no seu terminal local; não compartilhe a chave nem a senha.
+$env:SUPABASE_URL = "https://seu-projeto.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "sua-chave-service-role"
+$env:ADMIN_INITIAL_PASSWORD = "sua-senha-inicial"
 npm run bootstrap:admin
-
-# Output esperado:
-# Admin account is ready. Sign in with its email and change the initial password immediately.
-# Authorized email: isa.baby.lacos.e.mimos@gmail.com
 ```
 
 **⚠️ IMPORTANTE**: 
 - A senha inicial é temporária
 - O admin DEVE mudar na primeira vez que acessar
-- Use uma senha forte (12+ caracteres, números, símbolos, maiúsculas/minúsculas)
+- A senha deve ter pelo menos 8 caracteres; recomenda-se usar uma senha forte e única
 - **Não** armazene o `SUPABASE_SERVICE_ROLE_KEY` em variáveis permanentes
+- O script cria ou atualiza somente `isa.baby.lacos.e.mimos@gmail.com` e marca o e-mail como confirmado. Essa operação deve ser feita por quem controla o projeto Supabase e a conta de e-mail.
+- Após o bootstrap, abra a loja e clique em **Acesso administrativo** no rodapé. Entre com a senha inicial e defina uma nova senha.
 
 ### 4️⃣ Deploy em Vercel
 

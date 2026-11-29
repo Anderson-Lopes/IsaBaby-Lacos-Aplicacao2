@@ -30,8 +30,8 @@ O aplicativo usa o Supabase Auth e o banco de dados Supabase para autenticação
 
    Preencha `VITE_SELLER_WHATSAPP` com o número internacional da vendedora, somente dígitos, incluindo código do país e DDD. Sem essa configuração, o checkout informa que não está disponível.
 3. Configure no Supabase Auth a URL do aplicativo e as URLs de redirecionamento para desenvolvimento e produção. Configure o envio de e-mails para que recuperação de senha funcione. A migração cria a tabela de opções de produtos e o bucket público de imagens; o upload e a gestão ficam protegidos por RLS.
-4. Crie a conta administrativa uma única vez. No PowerShell, defina `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL` e `ADMIN_INITIAL_PASSWORD` no ambiente local e execute `npm run bootstrap:admin`. Use a senha inicial solicitada pela administração. A chave `SUPABASE_SERVICE_ROLE_KEY` é secreta: nunca use uma variável `VITE_` para ela nem a compartilhe.
-5. A conta administrativa será identificada no aplicativo como **TasianeM** e deverá trocar a senha no primeiro acesso. Para entrar, use o e-mail associado à conta.
+4. Crie a conta administrativa uma única vez. No PowerShell, defina `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `ADMIN_INITIAL_PASSWORD` no ambiente local e execute `npm run bootstrap:admin`. O script usa exclusivamente `isa.baby.lacos.e.mimos@gmail.com`; se `ADMIN_EMAIL` estiver definido, ele deve corresponder a esse endereço. A chave `SUPABASE_SERVICE_ROLE_KEY` é secreta: nunca use uma variável `VITE_` para ela nem a compartilhe.
+5. No rodapé da loja, clique em **Acesso administrativo**. A conta será identificada como **TasianeM** e deverá trocar a senha inicial no primeiro acesso.
 
 Clientes navegam e compram sem conta. O acesso administrativo é exclusivo, validado pelo perfil no Supabase Auth e pelas políticas RLS; não há cadastro público. A finalização registra o pedido e abre o WhatsApp em outra aba. Na tela de pedidos, a administração confirma manualmente os pagamentos recebidos; a loja consulta essa confirmação e remove somente os itens daquele pedido do carrinho. Itens enviados não podem ser alterados enquanto aguardam pagamento; se o pedido for cancelado, voltam a ficar editáveis.
 
@@ -63,9 +63,9 @@ Consulte os seguintes documentos para detalhes completos:
 
 #### 2. Autenticação Administrativa
 - Email exclusivo: `isa.baby.lacos.e.mimos@gmail.com`
-- Primeira senha criada pelo admin (12+ caracteres)
-- Email confirmado via Supabase Auth
-- Impossível registrar outro admin
+- Conta provisionada pelo bootstrap com senha inicial de pelo menos 8 caracteres; troca obrigatória no primeiro acesso
+- E-mail marcado como confirmado pelo bootstrap no Supabase Auth
+- Permissões administrativas no banco restritas ao e-mail autorizado e ao perfil de administrador
 - Recuperação de senha segura
 
 #### 3. Segurança Reforçada

@@ -1,5 +1,7 @@
 import type { OrderStatus, ProductStatus } from '@/types';
 
+export const ADMIN_EMAIL = 'isa.baby.lacos.e.mimos@gmail.com';
+
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   ativo: 'Ativo',
   sob_encomenda: 'Sob encomenda',

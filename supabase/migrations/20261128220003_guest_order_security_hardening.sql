@@ -10,11 +10,6 @@ CREATE INDEX IF NOT EXISTS orders_guest_token_hash_idx
   ON public.orders (guest_token_hash)
   WHERE guest_token_hash IS NOT NULL;
 
--- Add indexes on order_items for personalization lookups
-ALTER TABLE public.order_items
-  ADD CONSTRAINT order_items_personalization_finish_check
-    CHECK (personalization_finish IS NULL OR personalization_finish IN ('Rosé', 'Dourado'));
-
 -- Create a function to safely retrieve guest order status
 CREATE OR REPLACE FUNCTION public.get_guest_order_status(p_token text)
 RETURNS jsonb

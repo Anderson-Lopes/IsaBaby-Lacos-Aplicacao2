@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyRound, LockKeyhole, Mail, Sparkles } from 'lucide-react';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
+import { ADMIN_EMAIL } from '@/lib/constants';
 
 type AuthMode = 'login' | 'forgot' | 'changePassword';
 
@@ -35,7 +36,7 @@ export function AuthScreen({
   const [mode, setMode] = useState<AuthMode>(
     passwordRecovery || mustChangePassword || changePassword ? 'changePassword' : 'login'
   );
-  const [email, setEmail] = useState('');
+  const [email] = useState(ADMIN_EMAIL);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +135,7 @@ export function AuthScreen({
               type="email"
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              readOnly
               maxLength={254}
             />
           )}
