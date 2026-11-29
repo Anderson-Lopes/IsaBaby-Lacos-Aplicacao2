@@ -16,14 +16,16 @@ import { useCart } from '@/hooks/useCart';
 import { deleteProductImage, uploadProductImage } from '@/lib/productImages';
 import { createWhatsAppOrderUrl } from '@/lib/whatsapp';
 import { getGuestOrderStatus, newOrderToken, registerGuestOrder } from '@/lib/guestOrders';
-import { ADMIN_EMAIL } from '@/lib/constants';
+import { AUTHORIZED_ADMIN_EMAILS } from '@/lib/constants';
 
 export type Screen = 'catalog' | 'newProduct' | 'orders' | 'cart' | 'admin' | 'changePassword';
 
 function App() {
   const auth = useAuth();
   const isAdmin = auth.profile?.role === 'admin'
-    && auth.user?.email?.toLowerCase() === ADMIN_EMAIL
+    && AUTHORIZED_ADMIN_EMAILS.some(
+      (authorizedEmail) => authorizedEmail.toLowerCase() === auth.user?.email?.toLowerCase()
+    )
     && Boolean(auth.user.email_confirmed_at);
   const { products, orders, counts, loading, error, saveProduct, deleteProduct, updateOrderStatus, confirmOrderPaid, refreshOrders } = useShopData(isAdmin);
   const { items: cart, setItems: setCart, error: cartError, syncError } = useCart();

@@ -1,6 +1,10 @@
 import type { OrderStatus, ProductStatus } from '@/types';
 
-export const ADMIN_EMAIL = 'isa.baby.lacos.e.mimos@gmail.com';
+// List of authorized admin emails
+export const AUTHORIZED_ADMIN_EMAILS = [
+  'isa.baby.lacos.e.mimos@gmail.com',
+  'lopes12@gmail.com',
+] as const;
 
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   ativo: 'Ativo',

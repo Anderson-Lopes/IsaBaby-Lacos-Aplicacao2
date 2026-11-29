@@ -15,5 +15,5 @@ test('bootstrap rejects a different administrative email before contacting Supab
   });
 
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /ADMIN_EMAIL must match the authorized administrative email/);
+  assert.match(result.stderr, /ADMIN_EMAIL must be one of:/);
 });

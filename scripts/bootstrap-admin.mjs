@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const email = 'isa.baby.lacos.e.mimos@gmail.com';
+const authorizedEmails = ['isa.baby.lacos.e.mimos@gmail.com', 'lopes12@gmail.com'];
 const requestedEmail = process.env.ADMIN_EMAIL?.trim();
 const password = process.env.ADMIN_INITIAL_PASSWORD;
 
@@ -10,12 +10,15 @@ if (!supabaseUrl || !serviceRoleKey || !password) {
   throw new Error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and ADMIN_INITIAL_PASSWORD before continuing.');
 }
 
-if (requestedEmail && requestedEmail.toLowerCase() !== email) {
-  throw new Error('ADMIN_EMAIL must match the authorized administrative email.');
+if (requestedEmail && !authorizedEmails.map(e => e.toLowerCase()).includes(requestedEmail.toLowerCase())) {
+  throw new Error(`ADMIN_EMAIL must be one of: ${authorizedEmails.join(', ')}`);
 }
+
 if (password.length < 8) {
   throw new Error('The initial admin password must contain at least 8 characters.');
 }
+
+const email = requestedEmail || authorizedEmails[0];
 
 const client = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -91,4 +94,5 @@ if (authError) throw new Error(`Could not register authorized admin email: ${aut
 
 console.info('Admin account is ready. Sign in with its email and change the initial password immediately.');
 console.info(`Authorized email: ${email}`);
+console.info(`All authorized emails: ${authorizedEmails.join(', ')}`);
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyRound, LockKeyhole, Mail, Sparkles } from 'lucide-react';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
-import { ADMIN_EMAIL } from '@/lib/constants';
+import { AUTHORIZED_ADMIN_EMAILS } from '@/lib/constants';
 
 type AuthMode = 'login' | 'forgot' | 'changePassword';
 
@@ -36,7 +36,7 @@ export function AuthScreen({
   const [mode, setMode] = useState<AuthMode>(
     passwordRecovery || mustChangePassword || changePassword ? 'changePassword' : 'login'
   );
-  const [email] = useState(ADMIN_EMAIL);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -135,8 +135,9 @@ export function AuthScreen({
               type="email"
               autoComplete="email"
               value={email}
-              readOnly
+              onChange={(event) => setEmail(event.target.value)}
               maxLength={254}
+              placeholder="Seu e-mail administrativo"
             />
           )}
 
@@ -203,6 +204,9 @@ export function AuthScreen({
               </button>
               <p className="text-xs text-muted text-center">
                 Acesso restrito à administração. Clientes podem comprar sem cadastro.
+              </p>
+              <p className="text-xs text-muted text-center bg-muted/10 rounded px-3 py-2">
+                E-mails autorizados: {AUTHORIZED_ADMIN_EMAILS.join(' ou ')}
               </p>
               {onCancelPasswordChange && (
                 <button type="button" className="text-secondary hover:text-primary underline underline-offset-4" onClick={onCancelPasswordChange}>
